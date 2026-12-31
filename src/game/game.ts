@@ -30,7 +30,7 @@ export type HopeActivity = {
 }
 
 const HOPE_ACTIVITIES: readonly HopeActivity[] = [
-  { id: 'city', title: 'شهر امید', subtitle: 'مأموریت‌های اخلاقی و گفت‌وگو', unlocked: true, completed: false, score: 0 },
+  { id: 'city', title: 'شهر امید', subtitle: 'مأموریت‌های اخلاقی؛ از همدلی تا ایستادگی در برابر بی‌عدالتی', unlocked: true, completed: false, score: 0 },
   { id: 'knowledge', title: 'تالار دانایی', subtitle: 'پرسش‌های کوتاه و بازخورد فوری', unlocked: true, completed: false, score: 0 },
   { id: 'puzzles', title: 'باغ پازل‌ها', subtitle: 'کلمه، جمله و رمزگشایی', unlocked: true, completed: false, score: 0 },
   { id: 'lights', title: 'مسیر چراغ‌ها', subtitle: 'حرکت، پرش و جمع‌آوری نور', unlocked: true, completed: false, score: 0 },
@@ -74,9 +74,22 @@ const DIALOGUES: Record<TaskId, DialoguePayload> = {
     text: 'آب باغ کم است و باید بین درخت‌ها و گل‌ها عادلانه تقسیم شود.',
     choices: ['آب را عادلانه تقسیم می‌کنم تا همهٔ باغ زنده بماند.', 'فقط پرگل‌ترین قسمت را آب می‌دهم.'],
   },
+  justice: {
+    taskId: 'justice', speaker: 'رها، داوطلب دادخواهی محله',
+    text: 'در تقسیم آب آشامیدنی، مسئول توزیع سهم یک خانوادهٔ تازه‌وارد را بدون دلیل روشن حذف کرده است. خانواده‌ها نگران‌اند؛ چطور در برابر این بی‌عدالتی می‌ایستی؟',
+    choices: ['کنار خانواده می‌ایستم، واقعیت‌ها را با شاهدان ثبت می‌کنم و درخواست بازبینی منصفانه می‌دهم.', 'برای تلافی شایعه پخش می‌کنم و جمع را به درگیری می‌کشانم.'],
+  },
 }
 
-const HOPE_GAIN = { neighbor: [2, 0], dialogue: [2, 0], message: [2, 0], garden: [2, 0] } as const
+const HOPE_GAIN: Record<TaskId, readonly [number, number]> = {
+  neighbor: [2, 0], dialogue: [2, 0], message: [2, 0], garden: [2, 0], justice: [2, 0],
+}
+const TASK_OUTCOME: Partial<Record<TaskId, readonly [string, string]>> = {
+  justice: [
+    'با همبستگی و پیگیری مسالمت‌آمیز، درخواست بازبینی عادلانه مطرح شد.',
+    'تلافی و شایعه به زیان خانواده‌ها تمام شد؛ ایستادگی مؤثر به حقیقت و همبستگی نیاز دارد.',
+  ],
+}
 
 export class Game {
   mode: Mode = 'attract'
@@ -279,9 +292,10 @@ export class Game {
     const dialogue = this.activeDialogue
     if (!dialogue || index < 0 || index >= dialogue.choices.length) return
     const gain = HOPE_GAIN[dialogue.taskId][index]
+    const outcome = TASK_OUTCOME[dialogue.taskId]?.[index]
     const task = this.world.interactables.find(x => x.id === dialogue.taskId)
     if (!task || task.done) return
-    this.completeTask(task, gain)
+    this.completeTask(task, gain, outcome)
     this.activeDialogue = null
     this.hooks.dialogue(null)
     this.input.endFrame()
@@ -386,7 +400,7 @@ export class Game {
     this.hooks.objective(`مأموریت: ${task.title}`)
   }
 
-  private completeTask(task: TaskSpot, gain: number): void {
+  private completeTask(task: TaskSpot, gain: number, outcome?: string): void {
     task.done = true
     this.world.completeTask(task.id)
     const city = this.activities.find(activity => activity.id === 'city')
@@ -402,7 +416,8 @@ export class Game {
     this.hooks.hope(this.hope)
     this.hooks.popup(gain > 0 ? `+${gain} نور امید` : 'یک انتخاب تازه', this.project(task.position), 'score')
     const remaining = this.world.interactables.find(x => !x.done)
-    this.hooks.objective(remaining ? `چراغ بعدی: ${remaining.title}` : 'همهٔ چراغ‌ها روشن شدند؛ پایان روایت را ببین.')
+    const nextObjective = remaining ? `چراغ بعدی: ${remaining.title}` : 'همهٔ چراغ‌ها روشن شدند؛ پایان روایت را ببین.'
+    this.hooks.objective(outcome ? `${outcome} ${nextObjective}` : nextObjective)
     if (this.run.collected >= this.run.total) {
       this.run = { ...this.run, phase: 'won', timeBonus: 0, lifeBonus: 0 }
       this.mode = 'ended'

@@ -338,18 +338,39 @@ try {
   if ((await state(page)).mode !== 'paused') throw new Error('leaving Settings with Escape resumed the run')
 
   // Results: finish the run through the real interaction loop by visiting each task and choosing the
-  // constructive response. This verifies that the dialogue layer, task completion and ending wire up.
-  await page.evaluate(() => {
+  // constructive response. Verify the independent justice mission before the final run result.
+  const justiceCheck = await page.evaluate(() => {
     const { game } = window.__game
     game.resume()
-    for (const task of game['world'].interactables) {
+    const tasks = game['world'].interactables
+    const justice = tasks.find(task => task.id === 'justice')
+    if (!justice || tasks.length !== 5) throw new Error(`expected five missions including justice, got ${tasks.map(task => task.id).join(', ')}`)
+    game['player'].teleport(justice.position)
+    game['input'].setTouchButton('interact', true)
+    game.step(1 / 60)
+    game['input'].setTouchButton('interact', false)
+    const dialogue = game['activeDialogue']
+    if (!dialogue || dialogue.taskId !== 'justice' || !dialogue.text.includes('بی‌عدالتی') || !dialogue.choices[0].includes('بازبینی منصفانه')) {
+      throw new Error(`justice mission dialogue is incomplete: ${JSON.stringify(dialogue)}`)
+    }
+    game.choose(0)
+    const outcome = window.__game.ui.root.querySelector('.objective')?.textContent ?? ''
+    if (!outcome.includes('همبستگی') || game.hope !== 2 || game.run.collected !== 1) {
+      throw new Error(`justice mission outcome or hope reward is wrong: ${outcome}; hope=${game.hope}; collected=${game.run.collected}`)
+    }
+    for (const task of tasks) {
+      if (task.done) continue
       game['player'].teleport(task.position)
       game['input'].setTouchButton('interact', true)
       game.step(1 / 60)
       game['input'].setTouchButton('interact', false)
       game.choose(0)
     }
+    return { total: game.run.total, collected: game.run.collected, hope: game.hope }
   })
+  if (justiceCheck.total !== 5 || justiceCheck.collected !== 5 || justiceCheck.hope !== 10) {
+    throw new Error(`five mission progression mismatch: ${JSON.stringify(justiceCheck)}`)
+  }
   await page.waitForSelector('[data-screen="results"].is-active', { timeout: 10_000 })
   await page.waitForTimeout(1500)
   await page.screenshot({ path: `${out}/05-results.png` })
@@ -360,6 +381,26 @@ try {
   if (litStars !== expectedStars) throw new Error(`expected ${expectedStars} result stars for ${done.run.lives} lives, got ${litStars}`)
   console.log(`smoke: results won — lives ${done.run.lives}, stars ${litStars}`)
   await en.close()
+
+  const retaliation = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'fa-IR' })
+  const retaliationPage = await openGame(retaliation, errors)
+  await retaliationPage.click('[data-action="play"]')
+  await retaliationPage.waitForSelector('[data-screen="hud"].is-active')
+  const retaliationCheck = await retaliationPage.evaluate(() => {
+    const { game, ui } = window.__game
+    const justice = game['world'].interactables.find(task => task.id === 'justice')
+    if (!justice) throw new Error('justice mission missing from the city')
+    game['player'].teleport(justice.position)
+    game['input'].setTouchButton('interact', true)
+    game.step(1 / 60)
+    game['input'].setTouchButton('interact', false)
+    game.choose(1)
+    return { hope: game.hope, outcome: ui.root.querySelector('.objective')?.textContent ?? '' }
+  })
+  if (retaliationCheck.hope !== 0 || !retaliationCheck.outcome.includes('تلافی')) {
+    throw new Error(`retaliation choice feedback is wrong: ${JSON.stringify(retaliationCheck)}`)
+  }
+  await retaliation.close()
 
   const zh = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'zh-CN' })
   const zhPage = await openGame(zh, errors)

@@ -244,7 +244,7 @@ export class Ui {
 
   updateHud(run: RunState, compass: Compass | null): void {
     this.set('cores', `${run.collected}<small>/${run.total}</small>`)
-    this.set('hope', `${Math.min(8, run.score / 100)}<small>/۸</small>`)
+    this.set('hope', `${Math.min(10, run.score / 100)}<small>/۱۰</small>`)
     this.set('clock', formatClock(run.timeLeft))
     const low = run.timeLeft <= CONFIG.drones.rageAt
     this.q('.hud-clock').classList.toggle('is-low', low)
@@ -321,7 +321,7 @@ export class Ui {
   }
 
   hope(value: number): void {
-    this.q('[data-slot="hope"]').innerHTML = `${Math.min(8, value)}<small>/۸</small>`
+    this.q('[data-slot="hope"]').innerHTML = `${Math.min(10, value)}<small>/۱۰</small>`
   }
 
   dialogue(dialogue: { speaker: string; text: string; choices: string[] } | null): void {

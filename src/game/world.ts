@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RAPIER, type Physics } from '../engine/physics'
 
-export type TaskId = 'neighbor' | 'dialogue' | 'message' | 'garden'
+export type TaskId = 'neighbor' | 'dialogue' | 'message' | 'garden' | 'justice'
 export type TaskSpot = { id: TaskId; title: string; position: THREE.Vector3; marker: THREE.Group; done: boolean }
 export type ActivityPortalId = 'city' | 'knowledge' | 'puzzles' | 'lights' | 'workshop' | 'journal'
 export type ActivityPortal = { id: ActivityPortalId; title: string; position: THREE.Vector3; group: THREE.Group }
@@ -137,6 +137,7 @@ export class World {
     this.addTask('dialogue', 'میدان گفت‌وگو', new THREE.Vector3(13, 0, 4), '#81d7df')
     this.addTask('message', 'خانهٔ فرهنگ', new THREE.Vector3(13, 0, -13), '#ffce69')
     this.addTask('garden', 'باغ محله', new THREE.Vector3(-13, 0, -13), '#92e28e')
+    this.addTask('justice', 'میدان دادخواهی', new THREE.Vector3(0, 0, 22), '#ff8364')
     this.addDistantSkyline()
     void this.addGeneratedGuides()
   }
@@ -171,7 +172,7 @@ export class World {
   }
 
   setHope(value: number): void {
-    const level = THREE.MathUtils.clamp(value / 8, 0, 1)
+    const level = THREE.MathUtils.clamp(value / 10, 0, 1)
     for (const [i, lamp] of this.hopeLamps.entries()) {
       lamp.intensity = 1.5 + level * 5.8 + (i % 2) * 0.4
     }
@@ -483,7 +484,7 @@ export class World {
     try {
       const url = new URL('../../assets/models/resident-guide.glb', import.meta.url).href
       const gltf = await new GLTFLoader().loadAsync(url)
-      const positions = [[-14, 0, 5], [13, 0, 4], [13, 0, -13], [-13, 0, -13]] as const
+      const positions = [[-14, 0, 5], [13, 0, 4], [13, 0, -13], [-13, 0, -13], [0, 0, 22]] as const
       positions.forEach(([x, y, z], index) => {
         const resident = gltf.scene.clone(true)
         resident.position.set(x, y, z)
