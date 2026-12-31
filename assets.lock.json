@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "groups": {
+    "models": {
+      "name": "Models",
+      "order": 10
+    },
+    "share": {
+      "name": "Share",
+      "order": 20
+    }
+  },
+  "bundles": {},
+  "assets": {
+    "assets/models/resident-guide.glb": {
+      "path": "/manus-storage/public/game/sha256/dda30606fe7a12ba149b8da87001f537da59bdecab2969c1dd2850b75a7071cc.glb",
+      "sha256": "sha256:dda30606fe7a12ba149b8da87001f537da59bdecab2969c1dd2850b75a7071cc",
+      "size": 828688,
+      "assetType": "model",
+      "groupId": "models"
+    },
+    "assets/share/favicon.png": {
+      "path": "/manus-storage/public/game/sha256/81cf6e45d86378ed4d34d49a80873d5302ebfeb4fc7afdcb3f096a481b3bf5ad.png",
+      "sha256": "sha256:81cf6e45d86378ed4d34d49a80873d5302ebfeb4fc7afdcb3f096a481b3bf5ad",
+      "size": 430,
+      "assetType": "image",
+      "groupId": "share"
+    }
+  }
+}
