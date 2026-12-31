@@ -29,7 +29,7 @@ const ICON = {
 
 /** Glyphs for control hints, per input method. */
 const GLYPH = {
-  keyboard: { keys: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', jump: '<kbd class="wide">Space</kbd>', dash: '<kbd>F</kbd>', select: '<kbd>Enter</kbd>', back: '<kbd>Esc</kbd>' },
+  keyboard: { keys: '<span class="keypad" aria-label="کلیدهای حرکت"><kbd dir="ltr">W</kbd><span><kbd dir="ltr">A</kbd><kbd dir="ltr">S</kbd><kbd dir="ltr">D</kbd></span></span>', jump: '<kbd class="wide" dir="ltr">Space</kbd>', dash: '<kbd dir="ltr">F</kbd>', select: '<kbd dir="ltr">Enter</kbd>', back: '<kbd dir="ltr">Esc</kbd>' },
   gamepad: { keys: '<kbd class="round">L</kbd>', stickR: '<kbd class="round">R</kbd>', jump: '<kbd class="round a">A</kbd>', dash: '<kbd class="round x">X</kbd>', select: '<kbd class="round a">A</kbd>', back: '<kbd class="round b">B</kbd>' },
 }
 
@@ -589,6 +589,8 @@ export class Ui {
     const g = this.input.method === 'gamepad' ? GLYPH.gamepad : GLYPH.keyboard
     const html = this.input.method === 'touch' ? '' : `<span>${g.select} ${this.i18n.t('prompt.select')}</span><span>${g.back} ${this.i18n.t('prompt.back')}</span>`
     for (const el of this.qa('.prompts')) el.innerHTML = html
+    const tipKey = this.input.method === 'touch' ? 'title.controlTip.touch' : this.input.method === 'gamepad' ? 'title.controlTip.gamepad' : 'title.controlTip.keyboard'
+    this.q('.title-control-tip').textContent = this.i18n.t(tipKey)
   }
 
   /** Update a HUD text slot only when it changed; returns true if it did. */
@@ -628,6 +630,7 @@ export class Ui {
       <h1 class="logo-text" data-i18n="game.title"></h1>
     </div>
     <p class="tagline" data-i18n="game.tagline"></p>
+	    <p class="title-control-tip" aria-live="polite"></p>
 	    <nav class="menu">
 	      <button data-nav class="btn btn-primary" data-action="play"><span data-i18n="menu.play"></span></button>
 	      <button data-nav class="btn" data-action="open-hub"><span data-i18n="menu.hub"></span></button>
@@ -690,6 +693,7 @@ export class Ui {
   <div class="touch">
     <div class="touch-stick"><i></i></div>
     <button class="touch-btn touch-dash" data-touch="dash"><span data-i18n="touch.dash"></span></button>
+    <button class="touch-btn touch-interact" data-touch="interact"><span data-i18n="touch.interact"></span></button>
     <button class="touch-btn touch-jump" data-touch="jump"><span data-i18n="touch.jump"></span></button>
   </div>
 </section>
@@ -726,7 +730,7 @@ export class Ui {
         </div></div>
         ${toggle('reducedMotion', 'settings.reducedMotion')}
         <div class="row"><span data-i18n="settings.language"></span><div class="seg" data-setting="locale">
-          <button data-nav data-value="en" lang="fa">فارسی</button>
+          <button data-nav data-value="fa" lang="fa">فارسی</button>
         </div></div>
       </fieldset>
     </div>
@@ -750,8 +754,11 @@ export class Ui {
 	    <h2 class="modal-title" data-i18n="help.title"></h2>
 	    <p class="help-intro" data-i18n="help.intro"></p>
 	    <div class="help-grid">
-	      <div><b data-i18n="help.moveTitle"></b><span data-i18n="help.move"></span></div>
+	      <div class="help-move-card"><b data-i18n="help.moveTitle"></b><span data-i18n="help.move"></span><span class="wasd-diagram" aria-hidden="true"><kbd dir="ltr">W</kbd><span><kbd dir="ltr">A</kbd><kbd dir="ltr">S</kbd><kbd dir="ltr">D</kbd></span></span></div>
 	      <div><b data-i18n="help.lookTitle"></b><span data-i18n="help.look"></span></div>
+	      <div><b data-i18n="help.jumpTitle"></b><span data-i18n="help.jump"></span></div>
+	      <div><b data-i18n="help.sprintTitle"></b><span data-i18n="help.sprint"></span></div>
+	      <div><b data-i18n="help.dashTitle"></b><span data-i18n="help.dash"></span></div>
 	      <div><b data-i18n="help.interactTitle"></b><span data-i18n="help.interact"></span></div>
 	      <div><b data-i18n="help.goalTitle"></b><span data-i18n="help.goal"></span></div>
 	    </div>

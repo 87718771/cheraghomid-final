@@ -1,19 +1,17 @@
-import en from '../i18n/en.json'
-import zh from '../i18n/zh-CN.json'
+import fa from '../i18n/fa.json'
 import type { Locale } from './save'
 
 export type Dictionary = Record<string, string>
-const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zh }
+const DICTIONARIES: Record<Locale, Dictionary> = { fa }
 
-/** Preserve the starter's locale contract; both bundled dictionaries carry this game's Persian copy. */
-export function detectLocale(languages: readonly string[] | undefined): Locale {
-  const first = (languages ?? []).find(Boolean) ?? ''
-  return first.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
+/** Persian is the published language of this game. */
+export function detectLocale(_languages: readonly string[] | undefined): Locale {
+  return 'fa'
 }
 
-/** A saved player choice always wins over browser detection. */
+/** Migrate old English/Chinese locale choices to the Persian interface. */
 export function resolveLocale(saved: Locale | '', languages: readonly string[] | undefined): Locale {
-  return saved === 'en' || saved === 'zh-CN' ? saved : detectLocale(languages)
+  return saved === 'fa' ? 'fa' : detectLocale(languages)
 }
 
 export class I18n {
@@ -22,20 +20,25 @@ export class I18n {
 
   constructor(locale: Locale) {
     this.locale = locale
-    document.documentElement.lang = 'fa'
+    this.applyDocumentLanguage()
   }
 
   /** Look up `key`, replacing `{name}` placeholders. Missing keys render the key so gaps are visible. */
   t(key: string, vars: Record<string, string | number> = {}): string {
-    const text = DICTIONARIES[this.locale][key] ?? DICTIONARIES.en[key] ?? key
+    const text = DICTIONARIES[this.locale][key] ?? key
     return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
   }
 
   set(locale: Locale): void {
     if (locale === this.locale) return
     this.locale = locale
-    document.documentElement.lang = 'fa'
+    this.applyDocumentLanguage()
     for (const fn of this.listeners) fn(locale)
+  }
+
+  private applyDocumentLanguage(): void {
+    document.documentElement.lang = this.locale
+    document.documentElement.dir = this.locale === 'fa' ? 'rtl' : 'ltr'
   }
 
   onChange(fn: (locale: Locale) => void): () => void {
@@ -44,4 +47,4 @@ export class I18n {
   }
 }
 
-export const DICTIONARY_KEYS = { en: Object.keys(en), zh: Object.keys(zh) }
+export const DICTIONARY_KEYS = { fa: Object.keys(fa) }

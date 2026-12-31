@@ -19,7 +19,10 @@ export class TouchControls {
     const radius = () => Math.min(56, Math.max(40, Math.min(window.innerWidth, window.innerHeight) * 0.13))
 
     const enable = () => document.body.classList.add('has-touch')
-    if (matchMedia('(pointer: coarse)').matches) enable()
+    if (matchMedia('(pointer: coarse)').matches) {
+      enable()
+      this.input.method = 'touch'
+    }
     window.addEventListener('touchstart', enable, { once: true, passive: true })
     // Any touch switches hints/prompts to touch, even taps on menu buttons.
     window.addEventListener('pointerdown', e => {
@@ -78,13 +81,13 @@ export class TouchControls {
       for (const btn of layer.querySelectorAll<HTMLElement>('[data-touch]')) {
         if (btn.classList.contains('is-down')) {
           btn.classList.remove('is-down')
-          this.input.setTouchButton(btn.dataset.touch as 'jump' | 'dash', false)
+          this.input.setTouchButton(btn.dataset.touch as 'jump' | 'dash' | 'interact', false)
         }
       }
     })
 
     for (const btn of layer.querySelectorAll<HTMLElement>('[data-touch]')) {
-      const action = btn.dataset.touch as 'jump' | 'dash'
+      const action = btn.dataset.touch as 'jump' | 'dash' | 'interact'
       btn.addEventListener('pointerdown', e => {
         e.preventDefault()
         btn.setPointerCapture(e.pointerId)

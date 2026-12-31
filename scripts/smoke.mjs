@@ -1,6 +1,6 @@
 // End-to-end smoke test: builds must already exist in dist/ (`npm run build`).
-// Serves dist/, boots the game in headless Chromium, plays a few seconds, walks the menus in
-// English and Chinese, fails on any console error, and writes screenshots to ./shots/.
+// Serves dist/, boots the Persian game in headless Chromium, checks desktop/mobile flows, fails on
+// any console error, and writes screenshots to ./shots/.
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -44,18 +44,27 @@ async function openGame(context, errors) {
   await page.waitForSelector('[data-screen="title"].is-active', { timeout: 30_000 })
   await page.evaluate(async () => {
     await document.fonts.ready
-    const expected = document.documentElement.lang === 'zh-CN' ? 'ManusCC0 Sans CJK SC' : 'ManusCC0'
+    const isPersian = document.documentElement.lang === 'fa'
+    const expected = isPersian ? 'Vazirmatn' : document.documentElement.lang === 'zh-CN' ? 'ManusCC0 Sans CJK SC' : 'ManusCC0'
     for (const selector of ['.logo-text', '.tagline']) {
       const family = getComputedStyle(document.querySelector(selector)).fontFamily
       if (!family.startsWith(`"${expected}"`) && !family.startsWith(expected + ',')) {
         throw new Error(`Unexpected game font: ${family}`)
       }
     }
-    if (![...document.fonts].some(face => face.family.replaceAll('"', '').replaceAll("'", '') === expected && face.status === 'loaded')) {
+    if (isPersian && document.documentElement.dir !== 'rtl') throw new Error('Persian document is not right-to-left')
+    if (!isPersian && ![...document.fonts].some(face => face.family.replaceAll('"', '').replaceAll("'", '') === expected && face.status === 'loaded')) {
       throw new Error(`Bundled font did not load: ${expected}`)
     }
   })
+  const controlGuide = await page.locator('.title-control-tip').innerText()
   await page.waitForTimeout(900)
+  const touchDevice = await page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+  if (!controlGuide.trim() || (touchDevice ? !controlGuide.includes('جوی‌استیک') : !controlGuide.includes('W'))) {
+    throw new Error('Persian title control guide is missing or unclear')
+  }
+  const logoTop = await page.locator('.logo-text').evaluate(el => el.getBoundingClientRect().top)
+  if (logoTop < 0) throw new Error(`Persian title logo is clipped above the screen (${logoTop.toFixed(0)} px)`)
   return page
 }
 
@@ -170,7 +179,7 @@ async function assertHudLayout(page, label) {
       }
     }
     return problems
-  }, ['.hud-cores', '.hud-score', '.hud-clock', '.hud-compass', '.hud-cells', '.hud-pause', '.touch-jump', '.touch-dash', '.hint.is-active'])
+  }, ['.hud-cores', '.hud-score', '.hud-clock', '.hud-compass', '.hud-cells', '.hud-pause', '.touch-jump', '.touch-dash', '.touch-interact', '.hint.is-active'])
   if (issues.length) throw new Error(`${label} HUD layout failed:\n  ${issues.join('\n  ')}`)
 }
 
@@ -256,7 +265,16 @@ try {
 
   const en = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'en-US' })
   const page = await openGame(en, errors)
-  await page.screenshot({ path: `${out}/01-title-en.png` })
+  await page.screenshot({ path: `${out}/01-title-fa.png` })
+
+  await page.click('[data-action="help"]')
+  await page.waitForSelector('[data-screen="help"].is-active')
+  if (await page.locator('.help-grid > div').count() !== 7) throw new Error('Help should explain all seven movement and gameplay topics')
+  await assertModalFits(page, '[data-screen="help"]', 'desktop-help')
+  const helpText = await page.locator('.help-grid').innerText()
+  if (!helpText.includes('A') || !helpText.includes('W') || !helpText.includes('دوربین')) throw new Error('Help does not explain camera-relative movement')
+  await page.click('[data-screen="help"] [data-action="back"]')
+  await page.waitForSelector('[data-screen="title"].is-active')
 
   // Hope House vertical slice: cards, instant feedback, local progress and journal.
   await page.click('[data-action="open-hub"]')
@@ -347,7 +365,7 @@ try {
   const zhPage = await openGame(zh, errors)
   const lang = await zhPage.evaluate(() => document.documentElement.lang)
   if (lang !== 'fa') throw new Error(`game language is not pinned to Persian (lang=${lang})`)
-  await zhPage.screenshot({ path: `${out}/06-title-zh.png` })
+  await zhPage.screenshot({ path: `${out}/06-title-fa-browser-zh.png` })
   await zh.close()
 
   const portrait = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-US' })

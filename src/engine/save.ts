@@ -2,14 +2,14 @@
  * Versioned local save. Everything the player keeps between sessions lives in one JSON record so
  * it is easy to migrate. Corrupt or foreign data falls back to defaults instead of crashing.
  */
-export type Locale = 'en' | 'zh-CN'
+export type Locale = 'fa'
 export type Quality = 'low' | 'medium' | 'high'
 
 export type ScoreEntry = { name: string; score: number; seconds: number; at: number }
 
 export type SaveData = {
   version: 1
-  /** '' = never chosen; the game follows the browser language until the player picks one. */
+  /** The published game uses Persian; legacy locale values migrate to fa. */
   locale: Locale | ''
   musicVolume: number
   sfxVolume: number
@@ -29,7 +29,7 @@ export const LEADERBOARD_SIZE = 10
 export function defaultSave(): SaveData {
   return {
     version: 1,
-    locale: '',
+    locale: 'fa',
     musicVolume: 0.7,
     sfxVolume: 0.8,
     muted: false,
@@ -61,7 +61,8 @@ export function parseSave(raw: string | null): SaveData {
   const board = Array.isArray(data.leaderboard) ? data.leaderboard : []
   return {
     version: 1,
-    locale: data.locale === 'en' || data.locale === 'zh-CN' ? data.locale : '',
+    // Older saves used placeholder en/zh-CN locales; the published game is Persian.
+    locale: 'fa',
     musicVolume: clamp01(data.musicVolume, base.musicVolume),
     sfxVolume: clamp01(data.sfxVolume, base.sfxVolume),
     muted: data.muted === true,

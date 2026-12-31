@@ -587,3 +587,107 @@ html[lang='fa'] .menu-row .btn { text-align: center; }
   .activity-card em { font-size: 10px; }
   .activity-body h3 { font-size: 18px; }
 }
+
+
+/* Persian-first presentation and clearer controls. */
+html[lang='fa'] {
+  --display: 'Vazirmatn', 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --body: 'Vazirmatn', 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+}
+html[lang='fa'] .title-block { left: auto; right: calc(clamp(24px, 7vw, 110px) + var(--safe-r)); text-align: right; }
+html[lang='fa'] .logo-text,
+html[lang='fa'] .modal-title,
+html[lang='fa'] .boot-logo,
+html[lang='fa'] .outlined {
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-text-stroke: 0.006em var(--ink);
+}
+html[lang='fa'] .menu { align-items: flex-start; }
+html[lang='fa'] .btn { text-align: right; letter-spacing: normal; }
+html[lang='fa'] .menu-row .btn { text-align: center; }
+.tagline { margin-bottom: 0; line-height: 1.8; }
+.title-control-tip {
+  max-width: min(50ch, calc(100vw - 44px));
+  margin: -8px 0 2px;
+  padding: 8px 12px;
+  border-right: 3px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(27, 24, 56, 0.72);
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.8;
+  white-space: pre-line;
+  text-shadow: 0 1px 2px var(--ink);
+}
+.keypad, .wasd-diagram {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  direction: ltr;
+}
+.keypad > span, .wasd-diagram > span { display: flex; gap: 3px; }
+.help-move-card { align-items: flex-start; }
+.wasd-diagram { align-self: center; margin: 6px 0 2px; }
+.help-grid kbd { min-width: 2em; }
+.hint {
+  width: max-content;
+  max-width: min(78vw, 720px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.hint > span { display: block; }
+.touch-interact {
+  right: calc(30px + var(--safe-r));
+  bottom: calc(142px + var(--safe-b));
+  width: 64px;
+  height: 64px;
+  background: var(--orange);
+  font-size: 12px;
+}
+html[lang='fa'] .help-grid > div,
+html[lang='fa'] .help-intro { text-align: right; }
+html[lang='fa'] .help-grid b { font-weight: 800; }
+@media (max-width: 600px) {
+  html[lang='fa'] .title-block { left: calc(20px + var(--safe-l)); right: calc(20px + var(--safe-r)); align-items: flex-start; }
+  .title-control-tip { max-width: 100%; font-size: 12px; line-height: 1.7; padding: 7px 9px; }
+  .hint { max-width: min(86vw, 380px); }
+  .touch-interact { right: calc(24px + var(--safe-r)); bottom: calc(138px + var(--safe-b)); width: 58px; height: 58px; }
+}
+
+/* Keep the expanded Persian title guide from pushing the logo off-screen. */
+html[lang='fa'] .logo-text { font-size: clamp(44px, 7vw, 88px); line-height: 1.1; }
+html[lang='fa'] .logo-gem { width: clamp(42px, 5vw, 60px); }
+html[lang='fa'] .title-block { gap: 12px; }
+html[lang='fa'] .screen-title .menu { gap: 8px; }
+html[lang='fa'] .screen-title .btn { min-height: 48px; padding-block: 9px; font-size: 19px; }
+body.has-touch .hint { top: calc(132px + var(--safe-t)); }
+@media (max-width: 600px) {
+  html[lang='fa'] .title-block { gap: 9px; }
+  html[lang='fa'] .logo-text { font-size: clamp(38px, 10vw, 52px); }
+  html[lang='fa'] .screen-title .btn { min-height: 44px; padding-block: 7px; font-size: 17px; }
+  body.has-touch .hint { top: calc(132px + var(--safe-t)); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  html[lang='fa'] .title-block {
+    left: calc(12px + var(--safe-l));
+    right: calc(12px + var(--safe-r));
+    top: calc(8px + var(--safe-t));
+    max-width: calc(100vw - 24px);
+    transform: none;
+    gap: 4px;
+  }
+  html[lang='fa'] .logo { gap: 8px; }
+  html[lang='fa'] .logo-text { font-size: 34px; line-height: 1.05; }
+  html[lang='fa'] .logo-gem { width: 34px; }
+  html[lang='fa'] .tagline { max-width: 44ch; font-size: 12px; line-height: 1.4; }
+  .title-control-tip { max-width: min(52ch, calc(100vw - 32px)); margin: 0; padding: 4px 8px; font-size: 10px; line-height: 1.45; }
+  html[lang='fa'] .screen-title .menu { gap: 3px; }
+  html[lang='fa'] .screen-title .btn { min-width: 200px; min-height: 34px; padding-block: 4px; font-size: 14px; }
+}
